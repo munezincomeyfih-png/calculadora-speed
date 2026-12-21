@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora Speed Mecânica</title>
+<style>
+  :root {
+    --bg: #07100a;
+    --card: #0e1a12;
+    --field: #13231a;
+    --border: #234030;
+    --accent: #3ddc84;
+    --accent-dark: #1f9d56;
+    --text: #eaf3ec;
+    --text-muted: #9db3a4;
+    --result-a: #10281a;
+    --result-b: #0a1a11;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 26px 26px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .subtitle { font-size: 13px; color: var(--text-muted); margin: 0 0 24px; }
+
+  .field { margin-bottom: 16px; }
+  .two { display: flex; gap: 12px; }
+  .two .field { flex: 1; min-width: 0; }
+
+  label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+
+  input {
+    width: 100%;
+    background: var(--field);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent-dark); }
+
+  .divider { border-top: 1px solid var(--border); margin: 20px 0; }
+
+  .result {
+    background: linear-gradient(180deg, var(--result-a), var(--result-b));
+    border: 1px solid var(--accent-dark);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 6px;
+  }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 12px; }
+  .result-label { font-size: 13px; color: var(--text-muted); }
+  .result-value { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .result-value.total { color: var(--text); }
+  .result-total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; }
+
+  .copy {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #04130a;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy:hover { background: #55e698; }
+  .copy:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .footer-note { font-size: 11px; color: var(--text-muted); text-align: center; margin: 20px 0 0; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="eyebrow">Speed Mecânica</div>
+  <h1>Calculadora de venda de kit de reparo</h1>
+  <p class="subtitle">Preço tabelado: R$ 4.500 por kit</p>
+
+  <div class="field">
+    <label for="qtd">Quantidade de kits</label>
+    <input type="number" id="qtd" min="0" step="1" value="1" inputmode="numeric">
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="id-vend">Seu ID</label>
+      <input type="text" id="id-vend" inputmode="numeric" placeholder="Ex.: 123">
+    </div>
+    <div class="field">
+      <label for="id-comp">ID vendido</label>
+      <input type="text" id="id-comp" inputmode="numeric" placeholder="Ex.: 456">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="result">
+    <div class="result-row">
+      <span class="result-label">Depositar no painel (70%)</span>
+      <span class="result-value" id="painel-val">R$ 0</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Fica individual (30%)</span>
+      <span class="result-value" id="indiv-val">R$ 0</span>
+    </div>
+    <div class="result-row result-total">
+      <span class="result-label"><strong>Valor total</strong></span>
+      <span class="result-value total" id="total-val">R$ 0</span>
+    </div>
+  </div>
+
+  <button type="button" class="copy" id="copiar">Copiar resumo</button>
+
+  <p class="footer-note">Venda com foco, depósito com honra.<br>Speed Mecânica</p>
+</div>
+
+<script>
+  const PRECO_KIT = 4500;
+
+  const qtdEl = document.getElementById('qtd');
+  const idVendEl = document.getElementById('id-vend');
+  const idCompEl = document.getElementById('id-comp');
+  const painelEl = document.getElementById('painel-val');
+  const indivEl = document.getElementById('indiv-val');
+  const totalEl = document.getElementById('total-val');
+  const btnCopiar = document.getElementById('copiar');
+
+  function formatBRL(v) {
+    return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+  }
+
+  function valores() {
+    const qtd = Math.max(0, Math.floor(Number(qtdEl.value) || 0));
+    const total = qtd * PRECO_KIT;
+    return { qtd, total, painel: total * 0.7, indiv: total * 0.3 };
+  }
+
+  function calcular() {
+    const v = valores();
+    painelEl.textContent = formatBRL(v.painel);
+    indivEl.textContent = formatBRL(v.indiv);
+    totalEl.textContent = formatBRL(v.total);
+  }
+
+  function copiarTexto(texto) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(texto).then(() => true).catch(() => fallback());
+    }
+    return Promise.resolve(fallback());
+  }
+
+  btnCopiar.addEventListener('click', () => {
+    const v = valores();
+    const texto =
+      'Kit: ' + v.qtd + '\n' +
+      'ID: ' + (idVendEl.value.trim() || '-') + '\n' +
+      'ID vendido: ' + (idCompEl.value.trim() || '-') + '\n' +
+      '70% painel: ' + formatBRL(v.painel) + '\n' +
+      '30% individual: ' + formatBRL(v.indiv);
+    copiarTexto(texto).then(ok => {
+      btnCopiar.textContent = ok ? 'Resumo copiado' : 'Não foi possível copiar';
+      setTimeout(() => { btnCopiar.textContent = 'Copiar resumo'; }, 1800);
+    });
+  });
+
+  qtdEl.addEventListener('input', calcular);
+  calcular();
+</script>
+
+</body>
+</html>
