@@ -203,8 +203,8 @@
       'Kit: ' + v.qtd + '\n' +
       'ID: ' + (idVendEl.value.trim() || '-') + '\n' +
       'ID vendido: ' + (idCompEl.value.trim() || '-') + '\n' +
-      '70% painel: ' + formatBRL(v.painel) + '\n' +
-      '30% individual: ' + formatBRL(v.indiv);
+      '50% painel: ' + formatBRL(v.painel) + '\n' +
+      '50% individual: ' + formatBRL(v.indiv);
     copiarTexto(texto).then(ok => {
       btnCopiar.textContent = ok ? 'Resumo copiado' : 'Não foi possível copiar';
       setTimeout(() => { btnCopiar.textContent = 'Copiar resumo'; }, 1800);
